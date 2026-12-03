@@ -274,7 +274,15 @@ Item {
                   labelVisible: false; hasVisualContent: true
                   fixedWidth: root.vertical ? root.barSize : root.appSize
                   fixedHeight: root.vertical ? root.appSize : root.barSize
-                  onPressed: root.stationSelected(group.modelData)
+                  // Switch to the station/workspace as before, then focus and
+                  // raise the actual window this app button stands for, so a
+                  // click on "Workspace N: title" brings that window to the top.
+                  onPressed: {
+                    root.stationSelected(group.modelData)
+                    var addr = String(modelData.address || "")
+                    if (/^0x[0-9a-fA-F]+$/.test(addr))
+                      Hyprland.dispatch("focuswindow address:" + addr)
+                  }
                   readonly property var entry: {
                     var entries = DesktopEntries.applications.values
                     return DesktopEntries.heuristicLookup(modelData.appId) || DesktopEntries.heuristicLookup(modelData.initialAppId)
