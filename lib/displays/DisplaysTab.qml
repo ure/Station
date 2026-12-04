@@ -38,6 +38,15 @@ Column {
       })
   }
   readonly property var scaleOptions: [1, 1.25, 1.6, 2, 3, 4]
+  readonly property var rotationOptions: [0, 1, 2, 3]
+  function rotationLabel(t) {
+    switch (Number(t) % 4) {
+      case 1: return "Portrait"
+      case 2: return "Landscape 180°"
+      case 3: return "Portrait 270°"
+      default: return "Landscape"
+    }
+  }
 
   function unavailableMessage(supported) {
     if (!selectedDisplay) return "Select a monitor."
@@ -203,7 +212,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             ControlLabel {
               text: "BRIGHTNESS"
             }
@@ -238,7 +247,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             ControlLabel {
               text: "TEXT SIZE (ALL DISPLAYS)"
             }
@@ -272,7 +281,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             ControlLabel {
               text: "SCALE"
             }
@@ -311,7 +320,7 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
             ControlLabel {
               text: "RESOLUTION"
             }
@@ -359,7 +368,45 @@ Column {
 
           Item {
             width: parent.width
-            height: controlFrame.height / 5
+            height: controlFrame.height / 6
+            ControlLabel {
+              text: "ROTATION"
+            }
+            Text {
+              anchors.right: parent.right
+              anchors.rightMargin: displayTab.gutter
+              anchors.top: parent.top
+              anchors.topMargin: displayTab.gutter
+              text: displayTab.selectedDisplay ? displayTab.rotationLabel(displayTab.selectedDisplay.transform) : "—"
+              color: displayTab.tokens.textDim
+              font.family: Style.font.family
+              font.pixelSize: Style.font.caption
+            }
+            PanelUi.ControlSlider {
+              bar: displayTab.bar
+              minimum: 0
+              maximum: displayTab.rotationOptions.length - 1
+              step: 1
+              integer: true
+              tickCount: displayTab.rotationOptions.length
+              value: displayTab.selectedDisplay
+                ? Math.max(0, displayTab.rotationOptions.indexOf(Number(displayTab.selectedDisplay.transform) % 4)) : 0
+              enabled: displayTab.service && displayTab.service.state === "idle"
+                && displayTab.selectedDisplay && displayTab.selectedDisplay.enabled
+              opacity: enabled ? 1 : displayTab.tokens.disabledOpacity
+              onReleased: function(value) {
+                displayTab.applyDisplayValue("transform", displayTab.rotationOptions[Math.round(value)])
+              }
+            }
+            ControlMessage {
+              text: displayTab.unavailableMessage(true)
+            }
+            Ui.PanelSeparator { anchors.bottom: parent.bottom; width: parent.width; foreground: displayTab.tokens.textPrimary }
+          }
+
+          Item {
+            width: parent.width
+            height: controlFrame.height / 6
             ControlLabel {
               text: "REFRESH RATE"
             }

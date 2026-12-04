@@ -227,7 +227,7 @@ Item {
     // would reconfigure the output, then the old file could win on a reload,
     // and Keep would reconfigure it a third time.
     if (operationState !== "idle" || migrationPending || migrationPhase) return "busy"
-    if (["scale", "mode"].indexOf(key) === -1) return "invalid"
+    if (["scale", "mode", "transform"].indexOf(key) === -1) return "invalid"
     var display = displayDraft.find(function(item) { return item.name === name })
     if (display && display[key] === value) return "ok"
     var before = displayDraft

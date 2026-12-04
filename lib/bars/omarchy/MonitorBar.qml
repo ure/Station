@@ -22,6 +22,11 @@ Item {
   // retain its own position without changing Omarchy's installed sources.
   property var targetScreen: null
   property string targetScreenName: targetScreen ? String(targetScreen.name || "") : ""
+  // ure fork: on a portrait (rotated) monitor the top bar is narrow, so hide the
+  // center section's three lists (fed empty keys below). A portrait output's
+  // logical geometry is taller than it is wide.
+  readonly property bool portraitScreen: !!targetScreen
+    && Number(targetScreen.height) > Number(targetScreen.width)
   signal popoutRequested()
   signal backgroundModeRequested(string mode)
   signal positionRequested(string position)
@@ -2911,7 +2916,7 @@ Item {
 
     ModuleList {
       id: beginList
-      keys: sections.active ? root.layoutWidgets.sections.centerBegin : []
+      keys: (sections.active && !root.portraitScreen) ? root.layoutWidgets.sections.centerBegin : []
       window: sections.active ? sections.window : null
       pool: sections.pool
       region: "centerBegin"
@@ -2922,7 +2927,7 @@ Item {
 
     ModuleList {
       id: endList
-      keys: sections.active ? root.layoutWidgets.sections.centerEnd : []
+      keys: (sections.active && !root.portraitScreen) ? root.layoutWidgets.sections.centerEnd : []
       window: sections.active ? sections.window : null
       pool: sections.pool
       region: "centerEnd"
@@ -2972,7 +2977,7 @@ Item {
 
     ModuleList {
       id: boxList
-      keys: box.active ? root.layoutWidgets.sections.center : []
+      keys: (box.active && !root.portraitScreen) ? root.layoutWidgets.sections.center : []
       window: box.active ? box.window : null
       pool: box.pool
       region: "center"

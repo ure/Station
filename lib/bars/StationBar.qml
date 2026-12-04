@@ -274,14 +274,22 @@ Item {
                   labelVisible: false; hasVisualContent: true
                   fixedWidth: root.vertical ? root.barSize : root.appSize
                   fixedHeight: root.vertical ? root.appSize : root.barSize
-                  // Switch to the station/workspace as before, then focus and
-                  // raise the actual window this app button stands for, so a
-                  // click on "Workspace N: title" brings that window to the top.
+                  // Focus and raise the actual window this app button stands for,
+                  // so a click on "Workspace N: title" brings that window to the
+                  // top. focuswindow also switches to the window's workspace, so we
+                  // do NOT also call stationSelected -- its async station switch
+                  // would land afterwards and re-focus the workspace's top window.
                   onPressed: {
-                    root.stationSelected(group.modelData)
-                    var addr = String(modelData.address || "")
+                    var raw = String(modelData.address || "")
+                    var addr = raw.indexOf("0x") === 0 ? raw : (raw.length ? "0x" + raw : "")
                     if (/^0x[0-9a-fA-F]+$/.test(addr))
-                      Hyprland.dispatch("focuswindow address:" + addr)
+                      // Omarchy wraps Hyprland.dispatch(X) as `return hl.dispatch(X)`
+                      // and parses X as Lua, so a classic "focuswindow address:.."
+                      // string is a syntax error. Pass the Omarchy dispatch
+                      // expression instead; focus also switches to its workspace.
+                      Hyprland.dispatch('hl.dsp.focus({ window = "address:' + addr + '" })')
+                    else
+                      root.stationSelected(group.modelData)
                   }
                   readonly property var entry: {
                     var entries = DesktopEntries.applications.values
