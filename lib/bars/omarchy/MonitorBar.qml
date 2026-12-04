@@ -2838,7 +2838,9 @@ Item {
   }
 
   component RightModules: ModuleList {
-    keys: root.layoutWidgets.sections.right
+    // ure fork: on a portrait monitor hide the right section too (empty keys),
+    // same as the center, so the narrow portrait bar keeps only the left section.
+    keys: root.portraitScreen ? [] : root.layoutWidgets.sections.right
     region: "right"
     fixedEdge: "end"
   }
